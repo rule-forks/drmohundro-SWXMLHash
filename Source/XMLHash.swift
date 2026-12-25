@@ -23,10 +23,7 @@
 //  THE SOFTWARE.
 //
 
-import Foundation
-#if canImport(FoundationXML)
-import FoundationXML
-#endif
+public import Foundation
 
 let rootElementName = "SWXMLHash_Root_Element"
 
@@ -37,6 +34,14 @@ public class XMLHash {
     private init(_ options: XMLHashOptions = XMLHashOptions()) {
         self.options = options
     }
+}
+
+protocol SimpleXmlParser {
+    init(_ options: XMLHashOptions)
+    func parse(_ data: Data) -> XMLIndexer
+}
+
+extension XMLHash {
 
     /**
     Method to configure how parsing works.
@@ -46,7 +51,7 @@ public class XMLHash {
         options to be set
     - returns: an `XMLHash` instance
     */
-    class public func config(_ configAction: (XMLHashOptions) -> Void) -> XMLHash {
+    public class func config(_ configAction: (XMLHashOptions) -> Void) -> XMLHash {
         let opts = XMLHashOptions()
         configAction(opts)
         return XMLHash(opts)
@@ -75,7 +80,8 @@ public class XMLHash {
         - returns: an `XMLIndexer` instance that can be iterated over
     */
     public func parse(_ data: Data) -> XMLIndexer {
-        let parser: SimpleXmlParser = options.shouldProcessLazily
+        let parser: any SimpleXmlParser =
+            options.shouldProcessLazily
             ? LazyXMLParser(options)
             : FullXMLParser(options)
         return parser.parse(data)
@@ -87,7 +93,7 @@ public class XMLHash {
     - parameter xml: The XML to be parsed
     - returns: An XMLIndexer instance that is used to look up elements in the XML
     */
-    class public func parse(_ xml: String) -> XMLIndexer {
+    public class func parse(_ xml: String) -> XMLIndexer {
         XMLHash().parse(xml)
     }
 
@@ -97,7 +103,7 @@ public class XMLHash {
     - parameter data: The XML to be parsed
     - returns: An XMLIndexer instance that is used to look up elements in the XML
     */
-    class public func parse(_ data: Data) -> XMLIndexer {
+    public class func parse(_ data: Data) -> XMLIndexer {
         XMLHash().parse(data)
     }
 
@@ -107,7 +113,7 @@ public class XMLHash {
     - parameter xml: The XML to be parsed
     - returns: An XMLIndexer instance that is used to look up elements in the XML
     */
-    class public func lazy(_ xml: String) -> XMLIndexer {
+    public class func lazy(_ xml: String) -> XMLIndexer {
         config { conf in conf.shouldProcessLazily = true }.parse(xml)
     }
 
@@ -117,12 +123,7 @@ public class XMLHash {
     - parameter data: The XML to be parsed
     - returns: An XMLIndexer instance that is used to look up elements in the XML
     */
-    class public func lazy(_ data: Data) -> XMLIndexer {
+    public class func lazy(_ data: Data) -> XMLIndexer {
         config { conf in conf.shouldProcessLazily = true }.parse(data)
     }
-}
-
-protocol SimpleXmlParser {
-    init(_ options: XMLHashOptions)
-    func parse(_ data: Data) -> XMLIndexer
 }

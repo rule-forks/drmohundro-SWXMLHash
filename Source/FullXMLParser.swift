@@ -25,79 +25,44 @@
 
 import Foundation
 
-#if os(Linux) || os(Windows)
-import FoundationXML
-#endif
-
-/// The implementation of XMLParserDelegate and where the parsing actually happens.
-class FullXMLParser: NSObject, SimpleXmlParser, XMLParserDelegate {
+/// Builds the whole tree from the document's events.
+class FullXMLParser: SimpleXmlParser {
     required init(_ options: XMLHashOptions) {
         root = XMLElement(name: rootElementName, options: options)
         self.options = options
-        super.init()
     }
 
     let root: XMLElement
     var parentStack = Stack<XMLElement>()
     let options: XMLHashOptions
-    var parsingError: ParsingError?
+}
+
+extension FullXMLParser {
 
     func parse(_ data: Data) -> XMLIndexer {
-        // clear any prior runs of parse... expected that this won't be necessary,
-        // but you never know
         parentStack.removeAll()
-
         parentStack.push(root)
 
-        let parser = XMLParser(data: data)
-        parser.shouldProcessNamespaces = options.shouldProcessNamespaces
-        parser.delegate = self
-        _ = parser.parse()
+        let parsingError = Reading.read(data, processingNamespaces: options.shouldProcessNamespaces) { item in
+            switch item {
+            case .start(let name, let attributes):
+                let currentNode =
+                    parentStack
+                    .top()
+                    .addElement(name, withAttributes: attributes, caseInsensitive: options.caseInsensitive)
+                parentStack.push(currentNode)
 
-        if options.detectParsingErrors, let err = parsingError {
-            return XMLIndexer.parsingError(err)
-        } else {
-            return XMLIndexer(root)
+            case .text(let string):
+                parentStack.top().addText(string)
+
+            case .end:
+                parentStack.drop()
+            }
         }
-    }
 
-    func parser(_ parser: XMLParser,
-                didStartElement elementName: String,
-                namespaceURI: String?,
-                qualifiedName qName: String?,
-                attributes attributeDict: [String: String]) {
-        let currentNode = parentStack
-                .top()
-                .addElement(elementName, withAttributes: attributeDict, caseInsensitive: options.caseInsensitive)
-
-        parentStack.push(currentNode)
-    }
-
-    func parser(_ parser: XMLParser, foundCharacters string: String) {
-        let current = parentStack.top()
-
-        current.addText(string)
-    }
-
-    func parser(_ parser: XMLParser,
-                didEndElement elementName: String,
-                namespaceURI: String?,
-                qualifiedName qName: String?) {
-        parentStack.drop()
-    }
-
-    func parser(_ parser: XMLParser, foundCDATA CDATABlock: Data) {
-        if let cdataText = String(data: CDATABlock, encoding: String.Encoding.utf8) {
-            let current = parentStack.top()
-
-            current.addText(cdataText)
+        if options.detectParsingErrors, let parsingError {
+            return XMLIndexer.parsingError(parsingError)
         }
-    }
-
-    func parser(_ parser: XMLParser, parseErrorOccurred parseError: Error) {
-        let err = parseError as NSError
-        parsingError = ParsingError(
-                line: err.userInfo["NSXMLParserErrorLineNumber"] as? Int ?? 0,
-                column: err.userInfo["NSXMLParserErrorColumn"] as? Int ?? 0)
+        return XMLIndexer(root)
     }
 }

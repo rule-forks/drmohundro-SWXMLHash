@@ -23,7 +23,7 @@
 //  THE SOFTWARE.
 //
 
-import Foundation
+public import Foundation
 
 /// Parser options
 public class XMLHashOptions {

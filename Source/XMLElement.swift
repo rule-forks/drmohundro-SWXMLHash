@@ -32,66 +32,15 @@ public class XMLElement: XMLContent {
 
     public private(set) weak var parent: XMLElement?
 
-    /// Whether the element is case insensitive or not
-    public var caseInsensitive: Bool {
-        options.caseInsensitive
-    }
-
-    var userInfo: [CodingUserInfoKey: Any] {
-        options.userInfo
-    }
-
     /// All attributes
     public var allAttributes = [String: XMLAttribute]()
 
-    /// Find an attribute by name
-    public func attribute(by name: String) -> XMLAttribute? {
-        if caseInsensitive {
-            return allAttributes.first(where: { $0.key.compare(name, true) })?.value
-        }
-        return allAttributes[name]
-    }
-
-    /// The inner text of the element, if it exists
-    public var text: String {
-        children.reduce("", {
-            if let element = $1 as? TextElement {
-                return $0 + element.text
-            }
-
-            return $0
-        })
-    }
-
-    /// The inner text of the element and its children
-    public var recursiveText: String {
-        children.reduce("", {
-            if let textElement = $1 as? TextElement {
-                return $0 + textElement.text
-            } else if let xmlElement = $1 as? XMLElement {
-                return $0 + xmlElement.recursiveText
-            } else {
-                return $0
-            }
-        })
-    }
-
-    public var innerXML: String {
-        children.reduce("", {
-            $0.description + $1.description
-        })
-    }
-
     /// All child elements (text or XML)
-    public var children = [XMLContent]()
+    public var children = [any XMLContent]()
 
     var count: Int = 0
     var index: Int
     let options: XMLHashOptions
-
-    var xmlChildren: [XMLElement] {
-        children.compactMap { $0 as? XMLElement }
-    }
 
     /**
     Initialize an XMLElement instance
@@ -105,35 +54,6 @@ public class XMLElement: XMLContent {
         self.name = name
         self.index = index
         self.options = options
-    }
-
-    /**
-    Adds a new XMLElement underneath this instance of XMLElement
-
-    - parameters:
-        - name: The name of the new element to be added
-        - withAttributes: The attributes dictionary for the element being added
-    - returns: The XMLElement that has now been added
-    */
-
-    func addElement(_ name: String, withAttributes attributes: [String: String], caseInsensitive: Bool) -> XMLElement {
-        let element = XMLElement(name: name, index: count, options: options)
-        element.parent = self
-        count += 1
-
-        children.append(element)
-
-        for (key, value) in attributes {
-            element.allAttributes[key] = XMLAttribute(name: key, text: value)
-        }
-
-        return element
-    }
-
-    func addText(_ text: String) {
-        let elem = TextElement(text: text)
-
-        children.append(elem)
     }
 }
 
@@ -185,10 +105,105 @@ public struct XMLElementSendable: Sendable, CustomStringConvertible {
     init(_ elem: XMLElement) {
         self.elemDescription = elem.description
     }
+}
+
+public typealias XMLHashXMLElement = XMLElement
+
+extension XMLElement {
+
+    /// Whether the element is case insensitive or not
+    public var caseInsensitive: Bool {
+        options.caseInsensitive
+    }
+
+    var userInfo: [CodingUserInfoKey: Any] {
+        options.userInfo
+    }
+
+    /// Find an attribute by name
+    public func attribute(by name: String) -> XMLAttribute? {
+        if caseInsensitive {
+            return allAttributes.first(where: { $0.key.compare(name, true) })?.value
+        }
+        return allAttributes[name]
+    }
+
+    /// The inner text of the element, if it exists
+    public var text: String {
+        children.reduce(
+            "",
+            {
+                if let element = $1 as? TextElement {
+                    return $0 + element.text
+                }
+
+                return $0
+            }
+        )
+    }
+
+    /// The inner text of the element and its children
+    public var recursiveText: String {
+        children.reduce(
+            "",
+            {
+                if let textElement = $1 as? TextElement {
+                    return $0 + textElement.text
+                } else if let xmlElement = $1 as? XMLElement {
+                    return $0 + xmlElement.recursiveText
+                } else {
+                    return $0
+                }
+            }
+        )
+    }
+
+    public var innerXML: String {
+        children.reduce(
+            "",
+            {
+                $0.description + $1.description
+            }
+        )
+    }
+
+    var xmlChildren: [XMLElement] {
+        children.compactMap { $0 as? XMLElement }
+    }
+
+    /**
+    Adds a new XMLElement underneath this instance of XMLElement
+
+    - parameters:
+        - name: The name of the new element to be added
+        - withAttributes: The attributes dictionary for the element being added
+    - returns: The XMLElement that has now been added
+    */
+
+    func addElement(_ name: String, withAttributes attributes: [String: String], caseInsensitive: Bool) -> XMLElement {
+        let element = XMLElement(name: name, index: count, options: options)
+        element.parent = self
+        count += 1
+
+        children.append(element)
+
+        for (key, value) in attributes {
+            element.allAttributes[key] = XMLAttribute(name: key, text: value)
+        }
+
+        return element
+    }
+
+    func addText(_ text: String) {
+        let elem = TextElement(text: text)
+
+        children.append(elem)
+    }
+}
+
+extension XMLElementSendable {
 
     public var description: String {
         elemDescription
     }
 }
-
-public typealias XMLHashXMLElement = XMLElement

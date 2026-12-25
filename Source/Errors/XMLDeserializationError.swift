@@ -23,7 +23,7 @@
 //  THE SOFTWARE.
 //
 
-import Foundation
+public import Foundation
 
 /// The error that is thrown if there is a problem with deserialization
 public enum XMLDeserializationError: Error {
@@ -42,15 +42,20 @@ extension XMLDeserializationError: CustomStringConvertible {
         switch self {
         case .implementationIsMissing(let method):
             return "This deserialization method is not implemented: \(method)"
+
         case .nodeIsInvalid(let node):
             return "This node is invalid: \(node)"
+
         case .nodeHasNoValue:
             return "This node is empty"
-        case let .typeConversionFailed(type, node):
+
+        case .typeConversionFailed(let type, let node):
             return "Can't convert node \(node) to value of type \(type)"
-        case let .attributeDoesNotExist(element, attribute):
+
+        case .attributeDoesNotExist(let element, let attribute):
             return "Element \(element) does not contain attribute: \(attribute)"
-        case let .attributeDeserializationFailed(type, attribute):
+
+        case .attributeDeserializationFailed(let type, let attribute):
             return "Can't convert attribute \(attribute) to value of type \(type)"
         }
     }
@@ -63,15 +68,20 @@ extension XMLDeserializationError: LocalizedError {
         switch self {
         case .implementationIsMissing(let method):
             return "This deserialization method is not implemented: \(method)"
+
         case .nodeIsInvalid(let node):
             return "This node is invalid: \(node)"
+
         case .nodeHasNoValue:
             return "This node is empty"
-        case let .typeConversionFailed(type, node):
+
+        case .typeConversionFailed(let type, let node):
             return "Can't convert node \(node) to value of type \(type)"
-        case let .attributeDoesNotExist(element, attribute):
+
+        case .attributeDoesNotExist(let element, let attribute):
             return "Element \(element) does not contain attribute: \(attribute)"
-        case let .attributeDeserializationFailed(type, attribute):
+
+        case .attributeDeserializationFailed(let type, let attribute):
             return "Can't convert attribute \(attribute) to value of type \(type)"
         }
     }

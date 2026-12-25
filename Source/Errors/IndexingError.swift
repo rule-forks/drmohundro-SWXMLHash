@@ -23,7 +23,7 @@
 //  THE SOFTWARE.
 //
 
-import Foundation
+public import Foundation
 
 /// Error type that is thrown when an indexing or parsing operation fails.
 public enum IndexingError: Error {
@@ -42,16 +42,22 @@ extension IndexingError: CustomStringConvertible {
         switch self {
         case .attribute(let attr):
             return "XML Attribute Error: Missing attribute [\"\(attr)\"]"
-        case let .attributeValue(attr, value):
+
+        case .attributeValue(let attr, let value):
             return "XML Attribute Error: Missing attribute [\"\(attr)\"] with value [\"\(value)\"]"
+
         case .key(let key):
             return "XML Element Error: Incorrect key [\"\(key)\"]"
+
         case .index(let index):
             return "XML Element Error: Incorrect index [\"\(index)\"]"
+
         case .initialize(let description):
             return "XML Indexer Error: initialization with Object [\"\(description)\"]"
+
         case .encoding:
             return "String Encoding Error"
+
         case .error:
             return "Unknown Error"
         }
@@ -64,16 +70,22 @@ extension IndexingError: LocalizedError {
         switch self {
         case .attribute(let attr):
             return "XML Attribute Error: Missing attribute [\"\(attr)\"]"
-        case let .attributeValue(attr, value):
+
+        case .attributeValue(let attr, let value):
             return "XML Attribute Error: Missing attribute [\"\(attr)\"] with value [\"\(value)\"]"
+
         case .key(let key):
             return "XML Element Error: Incorrect key [\"\(key)\"]"
+
         case .index(let index):
             return "XML Element Error: Incorrect index [\"\(index)\"]"
+
         case .initialize(let instance):
             return "XML Indexer Error: initialization with Object [\"\(instance)\"]"
+
         case .encoding:
             return "String Encoding Error"
+
         case .error:
             return "Unknown Error"
         }

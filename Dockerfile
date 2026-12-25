@@ -1,6 +1,0 @@
-FROM swift:6.0
-
-ENV APP_HOME ./app
-RUN mkdir $APP_HOME
-
-WORKDIR $APP_HOME

@@ -23,7 +23,7 @@
 //  THE SOFTWARE.
 //
 
-import Foundation
+public import Foundation
 
 public struct ParsingError: Error {
     public let line: Int

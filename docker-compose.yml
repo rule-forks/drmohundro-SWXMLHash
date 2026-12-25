@@ -1,8 +1,0 @@
-services:
-  app:
-    build: .
-    command: bash
-    volumes:
-      - .:/app
-    tty: true
-    stdin_open: true

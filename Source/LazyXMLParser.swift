@@ -25,16 +25,11 @@
 
 import Foundation
 
-#if os(Linux) || os(Windows)
-import FoundationXML
-#endif
-
-/// The implementation of XMLParserDelegate and where the lazy parsing actually happens.
-class LazyXMLParser: NSObject, SimpleXmlParser, XMLParserDelegate {
+/// Builds, on each lookup, the part of the tree that the lookup's path reaches.
+class LazyXMLParser: SimpleXmlParser {
     required init(_ options: XMLHashOptions) {
         root = XMLElement(name: rootElementName, options: options)
         self.options = options
-        super.init()
     }
 
     var root: XMLElement
@@ -44,6 +39,9 @@ class LazyXMLParser: NSObject, SimpleXmlParser, XMLParserDelegate {
     var data: Data?
     var ops: [IndexOp] = []
     let options: XMLHashOptions
+}
+
+extension LazyXMLParser {
 
     func parse(_ data: Data) -> XMLIndexer {
         self.data = data
@@ -57,55 +55,38 @@ class LazyXMLParser: NSObject, SimpleXmlParser, XMLParserDelegate {
         parentStack.push(root)
 
         self.ops = ops
-        let parser = XMLParser(data: data!)
-        parser.shouldProcessNamespaces = options.shouldProcessNamespaces
-        parser.delegate = self
-        _ = parser.parse()
+        guard let data else { return }
+        _ = Reading.read(data, processingNamespaces: options.shouldProcessNamespaces) { item in
+            switch item {
+            case .start(let name, let attributes):
+                start(name, attributes: attributes)
+
+            case .text(let string):
+                if onMatch() {
+                    parentStack.top().addText(string)
+                }
+
+            case .end:
+                end()
+            }
+        }
     }
 
-    func parser(_ parser: XMLParser,
-                didStartElement elementName: String,
-                namespaceURI: String?,
-                qualifiedName qName: String?,
-                attributes attributeDict: [String: String]) {
-        elementStack.push(elementName)
+    private func start(_ name: String, attributes: [String: String]) {
+        elementStack.push(name)
 
         if !onMatch() {
             return
         }
 
-        let currentNode = parentStack
-                .top()
-                .addElement(elementName, withAttributes: attributeDict, caseInsensitive: options.caseInsensitive)
+        let currentNode =
+            parentStack
+            .top()
+            .addElement(name, withAttributes: attributes, caseInsensitive: options.caseInsensitive)
         parentStack.push(currentNode)
     }
 
-    func parser(_ parser: XMLParser, foundCharacters string: String) {
-        if !onMatch() {
-            return
-        }
-
-        let current = parentStack.top()
-
-        current.addText(string)
-    }
-
-    func parser(_ parser: XMLParser, foundCDATA CDATABlock: Data) {
-        if !onMatch() {
-            return
-        }
-
-        if let cdataText = String(data: CDATABlock, encoding: String.Encoding.utf8) {
-            let current = parentStack.top()
-
-            current.addText(cdataText)
-        }
-    }
-
-    func parser(_ parser: XMLParser,
-                didEndElement elementName: String,
-                namespaceURI: String?,
-                qualifiedName qName: String?) {
+    private func end() {
         let match = onMatch()
 
         elementStack.drop()
