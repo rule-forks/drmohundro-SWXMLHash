@@ -8,7 +8,6 @@ extension Document {
         ("version 1.1", { $0.replacing("version=\"1\\.1\"", "version=\"1.0\"") }),
         ("fewer than four bytes", { $0.bytes.count < 4 ? $0.changed(to: "<a/>") : $0 }),
         ("a namespace name that is no URI", { $0.replacing("(xmlns[^=]*=\")[^\"<>]+\"", "$1urn:a\"") }),
-        ("a broken element declaration", { $0.replacing("<!ELEMENT[^>]*>", "") }),
         ("a target that begins with xm", { $0.replacing("<\\?xm(?!l[\\s?])[^\\s?<>]*", "<?pi") }),
         ("a processing instruction without data", { $0.replacing("<\\?([^\\s?<>]+)\\?>", "<?$1 d?>") }),
         ("no space after DOCTYPE", { $0.replacing("<!DOCTYPE(?=\\S)", "<!DOCTYPE ") }),

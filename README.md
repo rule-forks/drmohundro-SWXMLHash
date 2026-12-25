@@ -61,7 +61,6 @@ The `line` and `column` of a `ParsingError` are those of rule.codes' reader. The
 - input `a processing instruction without data`: such as `<?pi?>`, read here. On Linux the original ends the process.
 - input `text given in pieces`: the text between two tags, comments or CDATA sections is one `TextElement`. The original also splits it at each reference and at some characters outside ASCII. `text` is the same; `children` holds fewer elements.
 - input `a namespace name that is no URI`: rule.codes' reader takes any namespace name. The original reports a fault for one that is no URI, also for a relative one.
-- input `a broken element declaration`: rule.codes' reader takes a malformed `<!ELEMENT` declaration. The original refuses the document.
 
 ## License
 

@@ -53,7 +53,7 @@ extension Reading {
                     var isFaulty = false
                     for namespace in namespaces {
                         // A prefix cannot be declared as no namespace: the declaration is a fault and is left out.
-                        if let prefix = namespace.prefix, namespace.uri == nil, !prefix.isEmpty, !prefix.hasPrefix(":") {
+                        if let prefix = namespace.prefix, namespace.uri == nil, isName(prefix) {
                             declared.remove(prefix)
                             isFaulty = true
                             continue
@@ -61,8 +61,8 @@ extension Reading {
                         if let prefix = namespace.prefix {
                             declared.insert(prefix)
                         }
-                        // "xmlns:" and "xmlns::p" declare no prefix: they stay attributes also where namespaces are processed.
-                        if !processingNamespaces || namespace.prefix.map({ $0.isEmpty || $0.hasPrefix(":") }) == true {
+                        // "xmlns:", "xmlns::p" and "xmlns:p:" declare no prefix: they stay attributes also where namespaces are processed.
+                        if !processingNamespaces || namespace.prefix.map(isName) == false {
                             let key = namespace.prefix.map { "xmlns:" + $0 } ?? "xmlns"
                             values[key] = namespace.uri?.description ?? ""
                         }
@@ -80,8 +80,9 @@ extension Reading {
                         namespaceFault = ParsingError(reader.position)
                     }
                     prefixes.append(declared)
-                    // A name is split at its first colon only where a name starts after it; else it is given as written.
-                    let isSplit = processingNamespaces && name.prefix != "" && name.local.first.map(startsName) == true
+                    // A name is split only where one name without a colon follows the colon; else it is given as written.
+                    let isSplit =
+                        processingNamespaces && name.prefix != "" && isName(name.local) && name.local.first.map(startsName) == true
                     handle(.start(name: isSplit ? name.local : name.qualified, attributes: values))
 
                 case .end:
