@@ -15,7 +15,7 @@ enum Reading {
 extension Reading {
     /// Whether a part of a name is a name of its own: not empty and without a colon.
     private static func isName(_ part: String) -> Bool {
-        !part.isEmpty && !part.contains(":")
+        !part.isEmpty && !part.utf8.contains(UInt8(ascii: ":"))
     }
 
     private static func startsName(_ character: Character) -> Bool {
@@ -38,7 +38,7 @@ extension Reading {
         _ handle: (Reading) -> Void
     ) -> ParsingError? {
         var reader = W3C.XML.Reader()
-        reader.append(data.lazy.map { Byte(bitPattern: $0) })
+        reader.append([Byte](bitPatterns: data))
         reader.finish()
 
         var prefixes: [Set<String>] = [["xml"]]
