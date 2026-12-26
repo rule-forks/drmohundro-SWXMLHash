@@ -55,10 +55,11 @@ The `line` and `column` of a `ParsingError` are those of rule.codes' reader. The
 - input `an entity that is not declared`: a fault here. The original leaves the reference out and reads on. XML 1.0 asks for a declaration.
 - input `the end of a CDATA section in text`: `]]>` in text is a fault here, as XML 1.0 says.
 - input `no space after DOCTYPE`: a fault here, as XML 1.0 says. The original reads `<!DOCTYPEa>`.
+- input `an encoding that the bytes are not in`: UTF-16 under a declaration that names UTF-8 is a fault here, as XML 1.0 says. The original reads the document.
 - input `an encoding name that is not registered`: a name such as `UTF8` is refused here. The original reads the document.
 - input `fewer than four bytes`: such a text is no document and is reported as a fault. The original reports none.
 - input `a carriage return`: a line ends with one line feed, also inside a CDATA section, as XML 1.0 says. The original keeps the carriage return there.
-- input `version 1.1`: read as XML 1.0 without a fault, as XML 1.0 says. The original reports a fault.
+- input `version 1.1` on Linux: read as XML 1.0 without a fault, as XML 1.0 says. The original reports a fault.
 - input `another version number`: a version such as `1.` or `1.00` is a fault here. The original on Apple platforms reads the document. `1.` is no version number; XML 1.0 lets `1.00` be read, and rule.codes' reader does not do so yet.
 - input `a target that begins with xm` on Linux: a processing instruction such as `<?xmll ?>` is no fault here. The original reports one.
 - input `a processing instruction without data` on Linux: such as `<?pi?>`, read here. The original ends the process.
