@@ -60,12 +60,13 @@ The `line` and `column` of a `ParsingError` are those of rule.codes' reader. The
 - input `fewer than four bytes`: such a text is no document and is reported as a fault. The original reports none.
 - input `a carriage return`: a line ends with one line feed, also inside a CDATA section, as XML 1.0 says. The original keeps the carriage return there.
 - input `version 1.1` on Linux: read as XML 1.0 without a fault, as XML 1.0 says. The original reports a fault.
-- input `another version number`: a version such as `1.` or `1.00` is a fault here. The original on Apple platforms reads the document. `1.` is no version number; XML 1.0 lets `1.00` be read, and rule.codes' reader does not do so yet.
+- input `another version number` on Linux: a version such as `1.00` is read as 1.0, as XML 1.0 says. The original reports a fault.
+- input `a version without digits after the point`: `1.` is no version number, as XML 1.0 says, and is a fault here.
 - input `a target that begins with xm` on Linux: a processing instruction such as `<?xmll ?>` is no fault here. The original reports one.
 - input `a processing instruction without data` on Linux: such as `<?pi?>`, read here. The original ends the process.
 - input `a namespace fault`: a prefix that is not declared, `xmlns:p=""`, a name with an empty part or two colons, a namespace declared twice on one element or a namespace name such as `>urn:a` is a fault here, as Namespaces in XML 1.0 says. The original on Apple platforms reports no fault; on Linux it reports one and reads on further.
 - input `text given in pieces`: the text between two tags, comments or CDATA sections is one `TextElement`. The original also splits it at each reference and at some characters outside ASCII. `text` is the same; `children` holds fewer elements.
-- input `a namespace name that is no URI`: rule.codes' reader takes any namespace name. The original reports a fault for one that is no URI, also for a relative one.
+- input `a relative namespace name`: rule.codes' reader takes it; Namespaces in XML deprecates it and makes no fault of it. The original reports a fault.
 
 ## License
 
