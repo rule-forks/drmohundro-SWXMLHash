@@ -1,8 +1,8 @@
 # drmohundro-SWXMLHash
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [drmohundro/SWXMLHash](https://github.com/drmohundro/SWXMLHash) 8.1.1: its API over rule.codes' packages. Not affiliated with drmohundro.
 
-A fork of `drmohundro/SWXMLHash`. Not affiliated with `drmohundro`.
+The original is the work of drmohundro, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of [SWXMLHash](https://github.com/drmohundro/SWXMLHash) 8.1.1, over rule.codes' reader of XML.
 
@@ -68,6 +68,11 @@ The `line` and `column` of a `ParsingError` are those of rule.codes' reader. The
 - input `text given in pieces`: the text between two tags, comments or CDATA sections is one `TextElement`. The original also splits it at each reference and at some characters outside ASCII. `text` is the same; `children` holds fewer elements.
 - input `a relative namespace name`: rule.codes' reader takes it; Namespaces in XML deprecates it and makes no fault of it. The original reports a fault.
 
+## Notice
+
+The names, tests and code of SWXMLHash are David Mohundro's and their contributors', under the MIT licence in `LICENSE-MIT`. Each file that comes from SWXMLHash keeps its notice.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, tests and code of SWXMLHash are David Mohundro's and their contributors', under the MIT licence in `LICENSE-MIT`. Each file that comes from SWXMLHash keeps its notice.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
